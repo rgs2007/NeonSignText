@@ -6,252 +6,1152 @@
     <title>Neon Sign Text</title>
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lobster&family=Dancing+Script&family=Roboto:wght@700&family=Montserrat&family=Monoton&display=swap" rel="stylesheet">
     <style>
+        :root {
+            color-scheme: dark;
+            --panel: rgba(16, 17, 24, 0.86);
+            --line: rgba(255, 255, 255, 0.14);
+            --pink: #ff0080;
+            --green: #67ff91;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
-            font-family: 'Monoton', cursive;
-            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08), transparent 34%),
+                linear-gradient(135deg, #030305, #101014 58%, #030305);
+            color: #fff;
+            font-family: Montserrat, Arial, sans-serif;
         }
 
-        .neon-text.large {
-            font-size: 15vw;
-            color: #fff;
+        .stage {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+        }
+
+        #signCanvas {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        .sign-source {
+            width: min(86vw, 1160px);
+            min-height: 230px;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            font-family: Monoton, cursive;
+            font-size: clamp(56px, 13vw, 190px);
+            font-weight: 400;
+            line-height: 1.04;
+            letter-spacing: 0;
+            text-align: center;
             text-transform: uppercase;
-            text-align: center;
-            margin: 20px;
-            transition: 0.3s;
-            text-shadow:
-                0 0 5px #fff,
-                0 0 10px #ff0080,
-                0 0 20px #ff0080,
-                0 0 40px #ff0080,
-                0 0 80px #ff0080,
-                0 0 90px #ff0080;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            background: transparent;
+            transform: translateY(1vh);
+            -webkit-text-stroke: clamp(1px, 0.14vw, 2.35px) white;
+            paint-order: stroke fill;
         }
 
-        .neon-text.small {
-            font-size: 4vw;
-            color: #fff;
-            text-transform: uppercase;
-            text-align: center;
-            margin: 10px;
-            transition: 0.3s;
-            text-shadow:
-                0 0 5px #fff,
-                0 0 10px #ff0080,
-                0 0 20px #ff0080,
-                0 0 40px #ff0080,
-                0 0 80px #ff0080,
-                0 0 90px #ff0080;
-        }
-
-        .neon-input {
-            padding: 10px;
-            font-size: 1.2em;
-            text-align: center;
-            border-radius: 5px;
-            border: none;
-            outline: none;
-            margin-bottom: 10px;
-        }
-
-        .font-select {
-            padding: 10px;
-            font-size: 1.2em;
-            border-radius: 5px;
-            border: none;
-            outline: none;
-            font-family: inherit;
-            margin-bottom: 10px;
-        }
-
-        .font-option {
-            font-family: inherit;
-        }
-
-        .download-button {
-            padding: 10px 20px;
-            font-size: 1em;
-            background-color: #ff0080;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-
-        .apply-button {
-            padding: 10px 20px;
-            font-size: 1em;
-            background-color: #00ff00;
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-
-        .gradient-control {
-            width: 100%;
-            max-width: 300px;
-            height: 20px;
-            background: linear-gradient(90deg, #ff0080, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
-            cursor: pointer;
-            margin-bottom: 10px;
+        .sign-source.is-balloon-source {
+            color: white;
+            -webkit-text-fill-color: white;
+            -webkit-text-stroke: clamp(1px, 0.16vw, 3px) white;
+            font-weight: 700;
         }
 
         .popup {
             position: fixed;
-            top: 10px;
-            right: 10px;
-            width: 400px;
-            height: 500px;
-            background-color: #111;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 0 15px rgba(255, 0, 128, 0.7);
-            z-index: 1000;
+            top: 14px;
+            right: 14px;
+            width: min(400px, calc(100vw - 28px));
+            background: var(--panel);
+            border: 1px solid var(--line);
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.46);
+            z-index: 10;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            gap: 10px;
             cursor: move;
+            backdrop-filter: blur(16px);
+        }
+
+        .popup.is-minimized {
+            height: 54px;
+            overflow: hidden;
         }
 
         .popup-header {
-            width: 100%;
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            position: relative;
+            gap: 12px;
         }
 
-        .popup-minimize {
-            cursor: pointer;
-            background: #ff0080;
+        .popup h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .neon-input,
+        .font-select {
+            width: 100%;
+            padding: 10px 12px;
+            font: inherit;
             color: #fff;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            position: absolute;
-            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .neon-input:focus,
+        .font-select:focus {
+            border-color: rgba(255, 255, 255, 0.42);
+        }
+
+        .font-select option {
+            color: #111;
+        }
+
+        .gradient-control {
+            width: 100%;
+            height: 24px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: linear-gradient(90deg, #ff0080, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+            cursor: crosshair;
+        }
+
+        .slider-row {
+            display: grid;
+            grid-template-columns: auto 1fr minmax(44px, auto);
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 0.9rem;
+        }
+
+        .slider-row input {
+            width: 100%;
+            accent-color: var(--pink);
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            min-height: 40px;
+            padding: 9px 12px;
+            font: inherit;
+            font-weight: 700;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .download-button {
+            background: var(--pink);
+            color: #fff;
+        }
+
+        .popup-minimize,
+        .apply-button {
+            background: var(--green);
+            color: #070807;
+        }
+
+        .gif-button {
+            background: #61d9ff;
+            color: #061015;
+        }
+
+        .preview-source {
+            min-height: 72px;
+            display: grid;
+            place-items: center;
+            padding: 12px;
+            color: #fff;
+            font-family: Monoton, cursive;
+            font-size: clamp(24px, 6vw, 44px);
+            line-height: 1.08;
+            text-align: center;
+            text-transform: uppercase;
+            overflow-wrap: anywhere;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.34);
+        }
+
+        .support-message {
+            position: fixed;
+            inset: 0;
+            display: none;
+            place-items: center;
+            padding: 24px;
+            background: #050506;
+            color: #fff;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .support-message p {
+            max-width: 560px;
+            margin: 0;
+            font-size: clamp(1.25rem, 3vw, 2rem);
+            line-height: 1.35;
+        }
+
+        body.unsupported .stage,
+        body.unsupported .popup {
+            display: none;
+        }
+
+        body.unsupported .support-message {
+            display: grid;
         }
     </style>
 </head>
 <body>
-    <div class="popup" id="popup">
-        <div class="popup-header">
-            <h3 style="color: #fff; margin: 0; text-align: center; flex: 1;">Controls</h3>
-            <button class="popup-minimize" id="popupMinimize">Hide Controls</button>
-        </div>
-        <input class="neon-input" type="text" id="neonInput" placeholder="Enter text here...">
-        <select class="font-select" id="fontSelect">
-            <option class="font-option" style="font-family: 'Pacifico';" value="Pacifico">Pacifico</option>
-            <option class="font-option" style="font-family: 'Lobster';" value="Lobster">Lobster</option>
-            <option class="font-option" style="font-family: 'Dancing Script';" value="Dancing Script">Dancing Script</option>
-            <option class="font-option" style="font-family: 'Roboto';" value="Roboto Bold">Roboto Bold</option>
-            <option class="font-option" style="font-family: 'Montserrat';" value="Montserrat">Montserrat</option>
-            <option class="font-option" style="font-family: 'Monoton';" value="Monoton" selected>Monoton</option>
-        </select>
-        <div class="gradient-control" id="gradientControl"></div>
-        <button class="apply-button" id="applyButton">Apply to Large Sign</button>
-        <button class="download-button" id="downloadButton">Save as Image</button>
-        <div class="neon-text small" id="smallNeonText">Neon Sign</div>
+    <div class="support-message" id="supportMessage">
+        <p>This sign uses HTML-in-Canvas, which currently needs Chrome with the CanvasDrawElement HTML-in-Canvas feature enabled.</p>
     </div>
 
-    <div class="neon-text large" id="largeNeonText">Neon Sign</div>
+    <main class="stage" aria-label="Neon sign preview">
+        <canvas id="signCanvas" layoutsubtree>
+            <div class="sign-source" id="largeSignSource">Neon Sign</div>
+        </canvas>
+    </main>
+
+    <section class="popup" id="popup" aria-label="Controls">
+        <div class="popup-header">
+            <h3>Controls</h3>
+            <button class="popup-minimize" id="popupMinimize" type="button">Hide</button>
+        </div>
+        <input class="neon-input" type="text" id="neonInput" placeholder="Enter text here..." autocomplete="off">
+        <select class="font-select" id="fontSelect">
+            <option style="font-family: Pacifico;" value="Pacifico">Pacifico</option>
+            <option style="font-family: Lobster;" value="Lobster">Lobster</option>
+            <option style="font-family: 'Dancing Script';" value="Dancing Script">Dancing Script</option>
+            <option style="font-family: Roboto;" value="Roboto">Roboto Bold</option>
+            <option style="font-family: Montserrat;" value="Montserrat">Montserrat</option>
+            <option style="font-family: Monoton;" value="Monoton" selected>Monoton</option>
+        </select>
+        <select class="font-select" id="styleSelect" aria-label="Text style">
+            <option value="neon" selected>Neon tubes</option>
+            <option value="silver">Silver balloons</option>
+        </select>
+        <div class="gradient-control" id="gradientControl" title="Drag or click to change neon color"></div>
+        <label class="slider-row" for="brightnessControl">
+            <span>Brightness</span>
+            <input id="brightnessControl" type="range" min="15" max="100" value="56">
+            <span id="brightnessValue">56%</span>
+        </label>
+        <label class="slider-row" for="movementControl">
+            <span>Movement</span>
+            <input id="movementControl" type="range" min="0" max="100" value="68">
+            <span id="movementValue">68%</span>
+        </label>
+        <label class="slider-row" for="propagationControl">
+            <span>Propagation</span>
+            <input id="propagationControl" type="range" min="0" max="100" value="72">
+            <span id="propagationValue">72%</span>
+        </label>
+        <div class="button-row">
+            <button class="apply-button" id="applyButton" type="button">Apply</button>
+            <button class="download-button" id="downloadButton" type="button">Save PNG</button>
+            <button class="gif-button" id="gifButton" type="button">Save GIF</button>
+        </div>
+        <div class="preview-source" id="smallNeonText">Neon Sign</div>
+    </section>
 
     <script>
         const neonInput = document.getElementById('neonInput');
         const fontSelect = document.getElementById('fontSelect');
+        const styleSelect = document.getElementById('styleSelect');
         const gradientControl = document.getElementById('gradientControl');
+        const brightnessControl = document.getElementById('brightnessControl');
+        const brightnessValue = document.getElementById('brightnessValue');
+        const movementControl = document.getElementById('movementControl');
+        const movementValue = document.getElementById('movementValue');
+        const propagationControl = document.getElementById('propagationControl');
+        const propagationValue = document.getElementById('propagationValue');
         const applyButton = document.getElementById('applyButton');
         const smallNeonText = document.getElementById('smallNeonText');
-        const largeNeonText = document.getElementById('largeNeonText');
+        const largeSignSource = document.getElementById('largeSignSource');
         const popup = document.getElementById('popup');
         const popupMinimize = document.getElementById('popupMinimize');
         const downloadButton = document.getElementById('downloadButton');
+        const gifButton = document.getElementById('gifButton');
+        const canvas = document.getElementById('signCanvas');
 
-        neonInput.addEventListener('input', function() {
-            smallNeonText.textContent = this.value || 'Neon Sign';
-        });
-
-        fontSelect.addEventListener('change', function() {
-            smallNeonText.style.fontFamily = this.value;
-        });
-
-        gradientControl.addEventListener('mousemove', function(event) {
-            const rect = gradientControl.getBoundingClientRect();
-            const offsetX = event.clientX - rect.left;
-            const percentage = offsetX / rect.width;
-            const hue = Math.round(percentage * 360);
-            smallNeonText.style.textShadow = `
-                0 0 5px hsl(${hue}, 100%, 50%),
-                0 0 10px hsl(${hue}, 100%, 50%),
-                0 0 20px hsl(${hue}, 100%, 50%),
-                0 0 40px hsl(${hue}, 100%, 50%),
-                0 0 80px hsl(${hue}, 100%, 50%),
-                0 0 90px hsl(${hue}, 100%, 50%)`;
-        });
-
-        applyButton.addEventListener('click', function() {
-            largeNeonText.textContent = smallNeonText.textContent;
-            largeNeonText.style.fontFamily = smallNeonText.style.fontFamily;
-            largeNeonText.style.textShadow = smallNeonText.style.textShadow;
-        });
-
-        downloadButton.addEventListener('click', function() {
-            html2canvas(largeNeonText, {backgroundColor: '#000'}).then(function(canvas) {
-                const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/png');
-                link.download = 'neon-sign.png';
-                link.click();
-            });
-        });
-
-        popupMinimize.addEventListener('click', function() {
-            if (popup.style.height === '50px') {
-                popup.style.height = '550px';
-                popup.style.overflow = 'visible';
-                popupMinimize.textContent = 'Hide Controls';
-            } else {
-                popup.style.height = '50px';
-                popup.style.overflow = 'hidden';
-                popupMinimize.textContent = 'Display Controls';
-            }
-        });
-
-        // Make popup draggable
-        popup.addEventListener('mousedown', function(event) {
-            let shiftX = event.clientX - popup.getBoundingClientRect().left;
-            let shiftY = event.clientY - popup.getBoundingClientRect().top;
-
-            function moveAt(pageX, pageY) {
-                popup.style.left = pageX - shiftX + 'px';
-                popup.style.top = pageY - shiftY + 'px';
-            }
-
-            function onMouseMove(event) {
-                moveAt(event.pageX, event.pageY);
-            }
-
-            document.addEventListener('mousemove', onMouseMove);
-
-            popup.onmouseup = function() {
-                document.removeEventListener('mousemove', onMouseMove);
-                popup.onmouseup = null;
-            };
-        });
-
-        popup.ondragstart = function() {
-            return false;
+        const DEFAULTS = {
+            brightness: 56,
+            movement: 68,
+            propagation: 72
         };
+
+        const PROPAGATION_BLUR_RADII = [1, 4, 7, 12];
+
+        const state = {
+            text: 'Neon Sign',
+            font: 'Monoton',
+            style: 'neon',
+            hue: 322,
+            brightness: DEFAULTS.brightness / 100,
+            movement: DEFAULTS.movement / 100,
+            propagation: DEFAULTS.propagation / 100,
+            textureDirty: true,
+            hasTexture: false,
+            running: false
+        };
+
+        const vertexShaderSource = `
+            attribute vec2 a_position;
+            varying vec2 v_uv;
+
+            void main() {
+                v_uv = a_position * 0.5 + 0.5;
+                gl_Position = vec4(a_position, 0.0, 1.0);
+            }
+        `;
+
+        const tubeShaderSource = `
+            precision mediump float;
+
+            uniform sampler2D u_mask;
+            uniform vec2 u_textureSize;
+            uniform vec3 u_neonColor;
+            uniform float u_time;
+            uniform float u_brightness;
+            uniform float u_movement;
+            varying vec2 v_uv;
+
+            float maskAt(vec2 uv) {
+                return texture2D(u_mask, uv).a;
+            }
+
+            float nearby(vec2 uv, float radius) {
+                vec2 px = radius / max(u_textureSize, vec2(1.0));
+                float total = 0.0;
+                total += maskAt(uv + vec2(px.x, 0.0));
+                total += maskAt(uv - vec2(px.x, 0.0));
+                total += maskAt(uv + vec2(0.0, px.y));
+                total += maskAt(uv - vec2(0.0, px.y));
+                return total * 0.25;
+            }
+
+            float ringMask(vec2 uv, float radius) {
+                vec2 px = radius / max(u_textureSize, vec2(1.0));
+                float total = 0.0;
+                total += maskAt(uv + px * vec2( 1.000,  0.000));
+                total += maskAt(uv + px * vec2( 0.707,  0.707));
+                total += maskAt(uv + px * vec2( 0.000,  1.000));
+                total += maskAt(uv + px * vec2(-0.707,  0.707));
+                total += maskAt(uv + px * vec2(-1.000,  0.000));
+                total += maskAt(uv + px * vec2(-0.707, -0.707));
+                total += maskAt(uv + px * vec2( 0.000, -1.000));
+                total += maskAt(uv + px * vec2( 0.707, -0.707));
+                return total * 0.125;
+            }
+
+            float hash(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+
+            float currentPulse(vec2 uv, float time) {
+                float path = uv.x * 1.65 + uv.y * 0.72;
+                float slowWave = sin(path * 12.0 - time * 2.1);
+                float fastWave = sin(path * 36.0 - time * 8.4);
+                float bead = smoothstep(0.86, 1.0, sin(path * 18.0 - time * 4.7) * 0.5 + 0.5);
+                return 0.88 + 0.08 * slowWave + 0.035 * fastWave + 0.16 * bead;
+            }
+
+            void main() {
+                vec2 uv = v_uv;
+                float tube = maskAt(uv);
+                float shoulder = nearby(uv, 1.35);
+                float rim = clamp(tube - shoulder * 0.42, 0.0, 1.0);
+                float filament = smoothstep(0.08, 0.98, tube);
+                float nearField = max(ringMask(uv, 3.0), ringMask(uv, 6.0));
+                float midField = max(ringMask(uv, 10.0), ringMask(uv, 16.0));
+                float fieldFalloff = pow(max(nearField, midField * 0.72), 1.65);
+
+                float bend = clamp(shoulder - nearby(uv, 4.8), 0.0, 1.0);
+                float tubeEdge = smoothstep(0.06, 0.58, shoulder) * (1.0 - smoothstep(0.82, 1.0, filament));
+                float edgeDim = mix(0.78, 1.0, filament);
+                float heartbeat = 0.93 + 0.07 * sin(u_time * 1.35);
+                float gasHum = 0.98 + 0.02 * sin(u_time * 60.0 + uv.x * 8.0);
+                float plasmaFlow = currentPulse(uv, u_time);
+                float sputterGate = smoothstep(0.965, 1.0, hash(vec2(floor(u_time * 8.0), 7.0)));
+                float sputter = 1.0 + sputterGate * (hash(floor(uv * u_textureSize * 0.035) + floor(u_time * 28.0)) - 0.48) * 0.42;
+                float dischargeMotion = heartbeat * gasHum * plasmaFlow * sputter * edgeDim;
+                float liveCurrent = mix(1.0, dischargeMotion, u_movement);
+
+                vec3 hotCore = mix(u_neonColor, vec3(1.0), 0.72);
+                vec3 saturatedGas = u_neonColor * 1.24;
+                vec3 glassEdge = mix(u_neonColor * 0.72, vec3(1.0), 0.16);
+                float whiteCore = pow(filament, 5.2) * (0.62 + bend * 0.35);
+                float colorShell = pow(max(shoulder, nearField), 1.35);
+                float electricEdge = pow(rim + bend * 0.38, 1.55);
+                vec3 color = saturatedGas * colorShell * 0.78;
+                color += hotCore * whiteCore * liveCurrent * 1.08;
+                color += glassEdge * electricEdge * liveCurrent * 0.92;
+                color += u_neonColor * fieldFalloff * (0.32 + bend * 0.65) * liveCurrent;
+                color += u_neonColor * tubeEdge * (0.2 + bend * 0.62) * liveCurrent;
+                color *= mix(0.32, 1.0, u_brightness);
+
+                gl_FragColor = vec4(color, tube);
+            }
+        `;
+
+        const blurShaderSource = `
+            precision mediump float;
+
+            uniform sampler2D u_texture;
+            uniform vec2 u_resolution;
+            uniform vec2 u_direction;
+            varying vec2 v_uv;
+
+            void main() {
+                vec2 px = u_direction / max(u_resolution, vec2(1.0));
+                vec4 color = texture2D(u_texture, v_uv) * 0.227027;
+                color += texture2D(u_texture, v_uv + px * 1.384615) * 0.316216;
+                color += texture2D(u_texture, v_uv - px * 1.384615) * 0.316216;
+                color += texture2D(u_texture, v_uv + px * 3.230769) * 0.070270;
+                color += texture2D(u_texture, v_uv - px * 3.230769) * 0.070270;
+                gl_FragColor = color;
+            }
+        `;
+
+        const compositeShaderSource = `
+            precision mediump float;
+
+            uniform sampler2D u_tube;
+            uniform sampler2D u_bloom;
+            uniform vec2 u_resolution;
+            uniform vec3 u_neonColor;
+            uniform float u_time;
+            uniform float u_brightness;
+            uniform float u_movement;
+            uniform float u_propagation;
+            varying vec2 v_uv;
+
+            float hash(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+
+            float movingReflection(vec2 uv, float time) {
+                float rain = sin((uv.x * 2.3 + uv.y * 5.8) * 13.0 - time * 1.6);
+                float puddle = sin((uv.y * 24.0) + sin(uv.x * 9.0 + time) * 0.8 - time * 2.2);
+                return 0.5 + 0.5 * (rain * 0.62 + puddle * 0.38);
+            }
+
+            vec3 blendLinearBurn(vec3 base, vec3 blend) {
+                return max(base + blend - 1.0, 0.0);
+            }
+
+            void main() {
+                vec2 uv = v_uv;
+                vec2 center = uv - 0.5;
+                vec2 aberration = center * 0.0018;
+                vec3 tube;
+                tube.r = texture2D(u_tube, uv + aberration).r;
+                tube.g = texture2D(u_tube, uv).g;
+                tube.b = texture2D(u_tube, uv - aberration).b;
+
+                float warmup = 0.955 + 0.045 * sin(u_time * 0.75);
+                float powerRipple = 0.975 + 0.025 * sin(u_time * 120.0);
+                float nervousBurst = 1.0 + smoothstep(0.955, 1.0, hash(vec2(floor(u_time * 5.0), 13.0))) * 0.22;
+                float liveLevel = mix(1.0, warmup * powerRipple * nervousBurst, u_movement);
+                float exposure = mix(0.18, 1.0, u_brightness) * mix(0.92, 1.12, u_movement);
+                float scatter = mix(0.24, 1.45, u_propagation) * mix(0.78, 1.42, u_movement);
+                vec2 chroma = center * 0.0024 * scatter;
+                vec3 bloom;
+                bloom.r = texture2D(u_bloom, uv + chroma).r;
+                bloom.g = texture2D(u_bloom, uv).g;
+                bloom.b = texture2D(u_bloom, uv - chroma).b;
+                vec3 tintA = mix(u_neonColor, vec3(0.0, 0.75, 1.0), 0.08);
+                vec3 tintB = mix(u_neonColor, vec3(1.0, 0.05, 0.55), 0.08);
+                float noise = hash(floor(uv * u_resolution * 0.55) + u_time);
+                vec3 colorMask = mix(tintA, tintB, noise);
+
+                float shimmer = movingReflection(uv, u_time) * u_movement;
+
+                vec3 wall = vec3(0.006, 0.006, 0.008);
+                wall += u_neonColor * pow(max(0.0, 0.8 - length(center)), 3.0) * 0.025 * exposure * scatter;
+
+                vec3 color = wall;
+                color += bloom * (0.48 + shimmer * 0.18) * liveLevel * exposure * scatter;
+                color += bloom * bloom * (0.10 + shimmer * 0.07) * liveLevel * exposure * scatter;
+                color += u_neonColor * bloom * pow(max(0.0, 0.36 - abs(uv.y - 0.82)), 3.0) * shimmer * 0.32 * scatter;
+                color += tube * 1.08;
+                color = mix(color, color + blendLinearBurn(color + 0.72, colorMask + 0.55) * 0.12, 0.35);
+
+                float vignette = smoothstep(0.86, 0.22, length(center));
+                color *= vignette;
+                color += (noise - 0.5) * 0.018 * u_movement;
+                color *= exposure;
+                color = color / (color + vec3(1.0));
+                color = pow(color, vec3(0.92));
+
+                gl_FragColor = vec4(color, 1.0);
+            }
+        `;
+
+        const balloonShaderSource = `
+            precision mediump float;
+
+            uniform sampler2D u_mask;
+            uniform vec2 u_textureSize;
+            uniform float u_time;
+            uniform float u_brightness;
+            uniform float u_movement;
+            varying vec2 v_uv;
+
+            float maskAt(vec2 uv) {
+                return texture2D(u_mask, uv).a;
+            }
+
+            float ringMask(vec2 uv, float radius) {
+                vec2 px = radius / max(u_textureSize, vec2(1.0));
+                float total = 0.0;
+                total += maskAt(uv + px * vec2( 1.000,  0.000));
+                total += maskAt(uv + px * vec2( 0.707,  0.707));
+                total += maskAt(uv + px * vec2( 0.000,  1.000));
+                total += maskAt(uv + px * vec2(-0.707,  0.707));
+                total += maskAt(uv + px * vec2(-1.000,  0.000));
+                total += maskAt(uv + px * vec2(-0.707, -0.707));
+                total += maskAt(uv + px * vec2( 0.000, -1.000));
+                total += maskAt(uv + px * vec2( 0.707, -0.707));
+                return total * 0.125;
+            }
+
+            void main() {
+                vec2 textUv = v_uv;
+                float drift = u_movement * 0.0035;
+                textUv += vec2(
+                    sin(u_time * 1.3 + v_uv.y * 18.0),
+                    cos(u_time * 1.1 + v_uv.x * 15.0)
+                ) * drift;
+
+                vec2 texel = 1.0 / max(u_textureSize, vec2(1.0));
+                float mask = maskAt(textUv);
+                float nearGlow = max(ringMask(textUv, 7.0), ringMask(textUv, 14.0));
+                float farGlow = max(ringMask(textUv, 26.0), ringMask(textUv, 46.0));
+                float outsideGlow = max(nearGlow * 0.45, farGlow * 0.22) * (1.0 - mask);
+
+                vec2 center = v_uv - 0.5;
+                vec3 background = vec3(0.006, 0.006, 0.009);
+                background += vec3(0.23, 0.25, 0.30) * outsideGlow * mix(0.25, 1.15, u_brightness);
+                background += vec3(0.04, 0.045, 0.055) * pow(max(0.0, 0.82 - length(center)), 2.6);
+
+                if (mask < 0.015) {
+                    gl_FragColor = vec4(background, 1.0);
+                    return;
+                }
+
+                float inner4 = ringMask(textUv, 4.0);
+                float inner10 = ringMask(textUv, 10.0);
+                float inner20 = ringMask(textUv, 20.0);
+                float inflated = smoothstep(0.16, 0.96, min(min(inner4, inner10), inner20));
+                float crease = 1.0 - inflated;
+
+                float left = ringMask(textUv - vec2(texel.x * 3.0, 0.0), 9.0);
+                float right = ringMask(textUv + vec2(texel.x * 3.0, 0.0), 9.0);
+                float down = ringMask(textUv - vec2(0.0, texel.y * 3.0), 9.0);
+                float up = ringMask(textUv + vec2(0.0, texel.y * 3.0), 9.0);
+                vec3 normal = normalize(vec3((left - right) * 4.8, (down - up) * 4.8, 0.68 + inflated * 1.65));
+
+                vec3 lightDir = normalize(vec3(
+                    -0.62 + sin(u_time * 0.85) * 0.38 * u_movement,
+                     0.78 + cos(u_time * 0.65) * 0.22 * u_movement,
+                     0.62
+                ));
+                vec3 viewDir = vec3(0.0, 0.0, 1.0);
+                vec3 halfDir = normalize(lightDir + viewDir);
+                float diffuse = max(dot(normal, lightDir), 0.0);
+                float specular = pow(max(dot(normal, halfDir), 0.0), 58.0);
+                float sharpGlint = pow(max(dot(reflect(-lightDir, normal), viewDir), 0.0), 170.0);
+                float rim = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.2);
+
+                vec2 creaseUv = textUv * u_textureSize * 0.015;
+                float wrinkle = sin(creaseUv.x * 3.1 + u_time * 0.35 * u_movement) * sin(creaseUv.y * 4.4 - u_time * 0.22 * u_movement);
+                float seam = smoothstep(0.08, 0.92, crease) * (0.72 + 0.28 * wrinkle);
+                float band = smoothstep(0.82, 1.0, sin((textUv.x + textUv.y * 0.34) * 30.0 - u_time * 1.7 * u_movement) * 0.5 + 0.5);
+
+                vec3 silverShadow = vec3(0.22, 0.23, 0.25);
+                vec3 silverMid = vec3(0.66, 0.68, 0.72);
+                vec3 silverBright = vec3(0.94, 0.96, 1.0);
+                vec3 reflectedRoom = mix(vec3(0.08, 0.09, 0.11), vec3(0.84, 0.86, 0.92), smoothstep(-0.25, 0.85, normal.y));
+                vec3 color = mix(silverShadow, silverMid, diffuse * 0.52 + inflated * 0.48);
+                color = mix(color, reflectedRoom, 0.42);
+                color = mix(color, silverBright, specular * 0.72 + band * 0.16);
+                color += silverBright * (specular * 1.55 + sharpGlint * 2.2);
+                color -= vec3(0.12, 0.13, 0.15) * seam;
+                color += vec3(0.95, 0.96, 1.0) * pow(max(normal.y, 0.0), 3.0) * 0.34;
+                color *= mix(0.72, 1.16, u_brightness);
+                color = mix(background, color, smoothstep(0.02, 0.24, mask));
+                color = color / (color + vec3(0.72));
+                color = pow(color, vec3(0.82));
+
+                gl_FragColor = vec4(color, 1.0);
+            }
+        `;
+
+        function isChromeBrowser() {
+            const brands = navigator.userAgentData?.brands || [];
+            if (brands.length) {
+                const isGoogleChrome = brands.some((brand) => brand.brand === 'Google Chrome');
+                const isOtherChromium = brands.some((brand) => /Microsoft Edge|Brave|Opera/i.test(brand.brand));
+                return isGoogleChrome && !isOtherChromium;
+            }
+            return /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\/|Brave\//.test(navigator.userAgent);
+        }
+
+        function showUnsupported() {
+            document.body.classList.add('unsupported');
+        }
+
+        function compileShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                throw new Error(gl.getShaderInfoLog(shader) || 'Shader compile failed');
+            }
+            return shader;
+        }
+
+        function createProgram(gl, fragmentSource) {
+            const program = gl.createProgram();
+            gl.attachShader(program, compileShader(gl, gl.VERTEX_SHADER, vertexShaderSource));
+            gl.attachShader(program, compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource));
+            gl.linkProgram(program);
+            if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                throw new Error(gl.getProgramInfoLog(program) || 'Shader link failed');
+            }
+            return program;
+        }
+
+        function setTextureParams(gl) {
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        }
+
+        function createRenderTarget(gl, width, height) {
+            const texture = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            setTextureParams(gl);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+            const framebuffer = gl.createFramebuffer();
+            gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+
+            return { texture, framebuffer, width, height };
+        }
+
+        function hslToRgb(hue, saturation, lightness) {
+            const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+            const sector = hue / 60;
+            const x = chroma * (1 - Math.abs((sector % 2) - 1));
+            const base = lightness - chroma / 2;
+            const [r, g, b] =
+                sector < 1 ? [chroma, x, 0] :
+                sector < 2 ? [x, chroma, 0] :
+                sector < 3 ? [0, chroma, x] :
+                sector < 4 ? [0, x, chroma] :
+                sector < 5 ? [x, 0, chroma] :
+                [chroma, 0, x];
+            return [r + base, g + base, b + base];
+        }
+
+        function lerp(start, end, amount) {
+            return start + (end - start) * amount;
+        }
+
+        function downloadBlob(blob, filename) {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+
+        function loadGifEncoder() {
+            if (window.GIF) {
+                return Promise.resolve(window.GIF);
+            }
+
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.js';
+                script.onload = () => resolve(window.GIF);
+                script.onerror = () => reject(new Error('GIF encoder failed to load.'));
+                document.head.appendChild(script);
+            });
+        }
+
+        async function loadGifWorkerUrl() {
+            if (loadGifWorkerUrl.cachedUrl) {
+                return loadGifWorkerUrl.cachedUrl;
+            }
+
+            const response = await fetch('https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.worker.js');
+            if (!response.ok) {
+                throw new Error('GIF worker failed to load.');
+            }
+
+            const workerSource = await response.text();
+            loadGifWorkerUrl.cachedUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+            return loadGifWorkerUrl.cachedUrl;
+        }
+
+        function createGifCaptureCanvas() {
+            const scale = Math.min(1, 960 / canvas.width);
+            const gifCanvas = document.createElement('canvas');
+            gifCanvas.width = Math.max(1, Math.round(canvas.width * scale));
+            gifCanvas.height = Math.max(1, Math.round(canvas.height * scale));
+            return gifCanvas;
+        }
+
+        function fitCanvasToDisplay(gl) {
+            const ratio = window.devicePixelRatio || 1;
+            const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
+            const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
+            if (canvas.width !== width || canvas.height !== height) {
+                canvas.width = width;
+                canvas.height = height;
+                gl.viewport(0, 0, width, height);
+                state.textureDirty = true;
+            }
+        }
+
+        function applyDraft() {
+            state.text = smallNeonText.textContent || 'Neon Sign';
+            state.font = fontSelect.value;
+            state.style = styleSelect.value;
+            largeSignSource.textContent = state.text;
+            largeSignSource.style.fontFamily = state.font;
+            largeSignSource.classList.toggle('is-balloon-source', state.style === 'silver');
+            state.textureDirty = true;
+            canvas.requestPaint?.();
+        }
+
+        function updateDraftText(value) {
+            smallNeonText.textContent = value || 'Neon Sign';
+        }
+
+        function updateDraftFont(value) {
+            smallNeonText.style.fontFamily = value;
+        }
+
+        function updateHueFromPointer(event) {
+            const rect = gradientControl.getBoundingClientRect();
+            const percentage = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+            state.hue = Math.round(percentage * 360);
+        }
+
+        function updateBrightness(value) {
+            state.brightness = Number(value) / 100;
+            brightnessValue.textContent = `${value}%`;
+        }
+
+        function updateMovement(value) {
+            state.movement = Number(value) / 100;
+            movementValue.textContent = `${value}%`;
+        }
+
+        function updatePropagation(value) {
+            state.propagation = Number(value) / 100;
+            propagationValue.textContent = `${value}%`;
+        }
+
+        function initializeControlDefaults() {
+            brightnessControl.value = DEFAULTS.brightness;
+            movementControl.value = DEFAULTS.movement;
+            propagationControl.value = DEFAULTS.propagation;
+        }
+
+        function init() {
+            const gl = canvas.getContext('webgl', {
+                alpha: true,
+                antialias: true,
+                premultipliedAlpha: false,
+                preserveDrawingBuffer: true
+            });
+            if (!isChromeBrowser() || !gl || typeof gl.texElementImage2D !== 'function' || typeof canvas.requestPaint !== 'function') {
+                showUnsupported();
+                return;
+            }
+
+            const tubeProgram = createProgram(gl, tubeShaderSource);
+            const blurProgram = createProgram(gl, blurShaderSource);
+            const compositeProgram = createProgram(gl, compositeShaderSource);
+            const balloonProgram = createProgram(gl, balloonShaderSource);
+            const tubeUniforms = {
+                mask: gl.getUniformLocation(tubeProgram, 'u_mask'),
+                textureSize: gl.getUniformLocation(tubeProgram, 'u_textureSize'),
+                neonColor: gl.getUniformLocation(tubeProgram, 'u_neonColor'),
+                time: gl.getUniformLocation(tubeProgram, 'u_time'),
+                brightness: gl.getUniformLocation(tubeProgram, 'u_brightness'),
+                movement: gl.getUniformLocation(tubeProgram, 'u_movement')
+            };
+            const blurUniforms = {
+                texture: gl.getUniformLocation(blurProgram, 'u_texture'),
+                resolution: gl.getUniformLocation(blurProgram, 'u_resolution'),
+                direction: gl.getUniformLocation(blurProgram, 'u_direction')
+            };
+            const compositeUniforms = {
+                tube: gl.getUniformLocation(compositeProgram, 'u_tube'),
+                bloom: gl.getUniformLocation(compositeProgram, 'u_bloom'),
+                resolution: gl.getUniformLocation(compositeProgram, 'u_resolution'),
+                neonColor: gl.getUniformLocation(compositeProgram, 'u_neonColor'),
+                time: gl.getUniformLocation(compositeProgram, 'u_time'),
+                brightness: gl.getUniformLocation(compositeProgram, 'u_brightness'),
+                movement: gl.getUniformLocation(compositeProgram, 'u_movement'),
+                propagation: gl.getUniformLocation(compositeProgram, 'u_propagation')
+            };
+            const balloonUniforms = {
+                mask: gl.getUniformLocation(balloonProgram, 'u_mask'),
+                textureSize: gl.getUniformLocation(balloonProgram, 'u_textureSize'),
+                time: gl.getUniformLocation(balloonProgram, 'u_time'),
+                brightness: gl.getUniformLocation(balloonProgram, 'u_brightness'),
+                movement: gl.getUniformLocation(balloonProgram, 'u_movement')
+            };
+            const maskTexture = gl.createTexture();
+            const buffer = gl.createBuffer();
+            let tubeTarget = null;
+            let blurTargetA = null;
+            let blurTargetB = null;
+
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                -1, -1,
+                 1, -1,
+                -1,  1,
+                -1,  1,
+                 1, -1,
+                 1,  1
+            ]), gl.STATIC_DRAW);
+
+            gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+            setTextureParams(gl);
+
+            function bindQuad(program) {
+                const positionLocation = gl.getAttribLocation(program, 'a_position');
+                gl.useProgram(program);
+                gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                gl.enableVertexAttribArray(positionLocation);
+                gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+            }
+
+            function ensureTargets() {
+                const width = Math.max(1, canvas.width);
+                const height = Math.max(1, canvas.height);
+                if (tubeTarget && tubeTarget.width === width && tubeTarget.height === height) {
+                    return;
+                }
+
+                tubeTarget = createRenderTarget(gl, width, height);
+                blurTargetA = createRenderTarget(gl, width, height);
+                blurTargetB = createRenderTarget(gl, width, height);
+            }
+
+            function uploadTexture() {
+                gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+                gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+                gl.texElementImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, largeSignSource);
+                state.textureDirty = false;
+                state.hasTexture = true;
+            }
+
+            function drawTube(time) {
+                const neonColor = hslToRgb(state.hue, 1, 0.56);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, tubeTarget.framebuffer);
+                gl.viewport(0, 0, tubeTarget.width, tubeTarget.height);
+                gl.clearColor(0, 0, 0, 0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                bindQuad(tubeProgram);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+                gl.uniform1i(tubeUniforms.mask, 0);
+                gl.uniform2f(tubeUniforms.textureSize, largeSignSource.offsetWidth, largeSignSource.offsetHeight);
+                gl.uniform3fv(tubeUniforms.neonColor, neonColor);
+                gl.uniform1f(tubeUniforms.time, time * 0.001);
+                gl.uniform1f(tubeUniforms.brightness, state.brightness);
+                gl.uniform1f(tubeUniforms.movement, state.movement);
+                gl.disable(gl.BLEND);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            function blurPass(inputTexture, outputTarget, direction) {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, outputTarget.framebuffer);
+                gl.viewport(0, 0, outputTarget.width, outputTarget.height);
+                gl.clearColor(0, 0, 0, 0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                bindQuad(blurProgram);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, inputTexture);
+                gl.uniform1i(blurUniforms.texture, 0);
+                gl.uniform2f(blurUniforms.resolution, outputTarget.width, outputTarget.height);
+                gl.uniform2f(blurUniforms.direction, direction[0], direction[1]);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            function drawComposite(time) {
+                const neonColor = hslToRgb(state.hue, 1, 0.56);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.clearColor(0, 0, 0, 1);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                bindQuad(compositeProgram);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, tubeTarget.texture);
+                gl.uniform1i(compositeUniforms.tube, 0);
+                gl.activeTexture(gl.TEXTURE1);
+                gl.bindTexture(gl.TEXTURE_2D, blurTargetB.texture);
+                gl.uniform1i(compositeUniforms.bloom, 1);
+                gl.uniform2f(compositeUniforms.resolution, canvas.width, canvas.height);
+                gl.uniform3fv(compositeUniforms.neonColor, neonColor);
+                gl.uniform1f(compositeUniforms.time, time * 0.001);
+                gl.uniform1f(compositeUniforms.brightness, state.brightness);
+                gl.uniform1f(compositeUniforms.movement, state.movement);
+                gl.uniform1f(compositeUniforms.propagation, state.propagation);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            function drawBalloons(time) {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.clearColor(0.005, 0.005, 0.008, 1);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                bindQuad(balloonProgram);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, maskTexture);
+                gl.uniform1i(balloonUniforms.mask, 0);
+                gl.uniform2f(balloonUniforms.textureSize, largeSignSource.offsetWidth, largeSignSource.offsetHeight);
+                gl.uniform1f(balloonUniforms.time, time * 0.001);
+                gl.uniform1f(balloonUniforms.brightness, state.brightness);
+                gl.uniform1f(balloonUniforms.movement, state.movement);
+                gl.disable(gl.BLEND);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            function render(time) {
+                fitCanvasToDisplay(gl);
+                ensureTargets();
+                if (state.textureDirty) {
+                    canvas.requestPaint();
+                    if (!state.hasTexture) {
+                        return;
+                    }
+                }
+
+                if (state.style === 'silver') {
+                    drawBalloons(time);
+                    if (state.running) {
+                        requestAnimationFrame(render);
+                    }
+                    return;
+                }
+
+                drawTube(time);
+
+                const movementSpread = lerp(0.82, 1.5, state.movement);
+                const propagationRadius = lerp(0.35, 2.25, state.propagation) * movementSpread;
+                blurPass(tubeTarget.texture, blurTargetA, [PROPAGATION_BLUR_RADII[0] * propagationRadius, 0]);
+                blurPass(blurTargetA.texture, blurTargetB, [0, PROPAGATION_BLUR_RADII[0] * propagationRadius]);
+                blurPass(blurTargetB.texture, blurTargetA, [PROPAGATION_BLUR_RADII[1] * propagationRadius, 0]);
+                blurPass(blurTargetA.texture, blurTargetB, [0, PROPAGATION_BLUR_RADII[1] * propagationRadius]);
+                blurPass(blurTargetB.texture, blurTargetA, [PROPAGATION_BLUR_RADII[2] * propagationRadius, 0]);
+                blurPass(blurTargetA.texture, blurTargetB, [0, PROPAGATION_BLUR_RADII[2] * propagationRadius]);
+                blurPass(blurTargetB.texture, blurTargetA, [PROPAGATION_BLUR_RADII[3] * propagationRadius, 0]);
+                blurPass(blurTargetA.texture, blurTargetB, [0, PROPAGATION_BLUR_RADII[3] * propagationRadius]);
+
+                drawComposite(time);
+
+                if (state.running) {
+                    requestAnimationFrame(render);
+                }
+            }
+
+            canvas.addEventListener('paint', () => {
+                uploadTexture();
+                requestAnimationFrame(render);
+            });
+
+            window.addEventListener('resize', () => {
+                state.textureDirty = true;
+                canvas.requestPaint();
+            });
+
+            document.fonts.ready.then(() => {
+                state.textureDirty = true;
+                canvas.requestPaint();
+            });
+
+            neonInput.addEventListener('input', function() {
+                updateDraftText(this.value);
+            });
+
+            fontSelect.addEventListener('change', function() {
+                updateDraftFont(this.value);
+            });
+
+            styleSelect.addEventListener('change', applyDraft);
+
+            gradientControl.addEventListener('pointerdown', function(event) {
+                this.setPointerCapture(event.pointerId);
+                updateHueFromPointer(event);
+            });
+
+            gradientControl.addEventListener('pointermove', function(event) {
+                if (event.buttons) {
+                    updateHueFromPointer(event);
+                }
+            });
+
+            brightnessControl.addEventListener('input', function() {
+                updateBrightness(this.value);
+            });
+
+            movementControl.addEventListener('input', function() {
+                updateMovement(this.value);
+            });
+
+            propagationControl.addEventListener('input', function() {
+                updatePropagation(this.value);
+            });
+
+            applyButton.addEventListener('click', applyDraft);
+
+            downloadButton.addEventListener('click', function() {
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        console.error('PNG export failed.');
+                        return;
+                    }
+                    downloadBlob(blob, 'neon-sign.png');
+                }, 'image/png');
+            });
+
+            gifButton.addEventListener('click', async function() {
+                const originalText = gifButton.textContent;
+                gifButton.disabled = true;
+                gifButton.textContent = 'GIF...';
+
+                try {
+                    const GIFEncoder = await loadGifEncoder();
+                    const workerScript = await loadGifWorkerUrl();
+                    const gifCanvas = createGifCaptureCanvas();
+                    const gifContext = gifCanvas.getContext('2d');
+                    const gif = new GIFEncoder({
+                        workers: 2,
+                        quality: 10,
+                        width: gifCanvas.width,
+                        height: gifCanvas.height,
+                        workerScript
+                    });
+                    const frameCount = 36;
+                    const frameDelay = 70;
+
+                    for (let index = 0; index < frameCount; index++) {
+                        await new Promise((resolve) => requestAnimationFrame(resolve));
+                        gifContext.drawImage(canvas, 0, 0, gifCanvas.width, gifCanvas.height);
+                        gif.addFrame(gifCanvas, { copy: true, delay: frameDelay });
+                    }
+
+                    gif.on('finished', (blob) => {
+                        downloadBlob(blob, 'neon-sign.gif');
+                        gifButton.disabled = false;
+                        gifButton.textContent = originalText;
+                    });
+                    gif.render();
+                } catch (error) {
+                    console.error(error);
+                    gifButton.disabled = false;
+                    gifButton.textContent = originalText;
+                }
+            });
+
+            popupMinimize.addEventListener('click', function() {
+                popup.classList.toggle('is-minimized');
+                popupMinimize.textContent = popup.classList.contains('is-minimized') ? 'Show' : 'Hide';
+            });
+
+            initializeControlDefaults();
+            makePopupDraggable();
+            updateDraftText(neonInput.value);
+            updateDraftFont(fontSelect.value);
+            updateBrightness(brightnessControl.value);
+            updateMovement(movementControl.value);
+            updatePropagation(propagationControl.value);
+            applyDraft();
+            state.running = true;
+            canvas.requestPaint();
+            requestAnimationFrame(render);
+        }
+
+        function makePopupDraggable() {
+            popup.addEventListener('mousedown', function(event) {
+                if (event.target.closest('input, select, button, .gradient-control')) {
+                    return;
+                }
+
+                const rect = popup.getBoundingClientRect();
+                const shiftX = event.clientX - rect.left;
+                const shiftY = event.clientY - rect.top;
+
+                function moveAt(pageX, pageY) {
+                    popup.style.left = pageX - shiftX + 'px';
+                    popup.style.top = pageY - shiftY + 'px';
+                    popup.style.right = 'auto';
+                }
+
+                function onMouseMove(moveEvent) {
+                    moveAt(moveEvent.pageX, moveEvent.pageY);
+                }
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                });
+            });
+
+            popup.ondragstart = function() {
+                return false;
+            };
+        }
+
+        try {
+            init();
+        } catch (error) {
+            console.error(error);
+            showUnsupported();
+        }
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </body>
 </html>
